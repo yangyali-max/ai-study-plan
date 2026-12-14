@@ -92,6 +92,43 @@
     background: #fdf5e3; border-left: 3px solid var(--amber); border-radius: 8px;
   }
   footer { margin-top: 56px; text-align: center; font-size: 12.5px; color: #a3a79c; }
+  .demo-card { padding: 18px; }
+  .demo-frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+  .demo-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #f6f2e8; border-bottom: 1px solid var(--line); }
+  .demo-bar i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .demo-bar i:nth-child(1) { background: #e0a3a3; }
+  .demo-bar i:nth-child(2) { background: #e3c98a; }
+  .demo-bar i:nth-child(3) { background: #a9cfb7; }
+  .demo-url { margin-left: 10px; font-size: 11.5px; color: #8b8f84; font-family: ui-monospace, Consolas, monospace; }
+  .demo-viewport { position: relative; aspect-ratio: 16 / 9; background: #f3efe4; overflow: hidden; }
+  .demo-viewport img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: top center; opacity: 0; transition: opacity .7s ease;
+  }
+  .demo-viewport img.active { opacity: 1; }
+  .demo-caption {
+    position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: center;
+    padding: 14px 16px; color: #fff; font-size: 13px;
+    background: linear-gradient(transparent, rgba(30, 38, 32, .78));
+  }
+  .demo-caption b { font-size: 12px; letter-spacing: .08em; opacity: .75; }
+  .demo-controls { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .demo-controls button {
+    padding: 6px 14px; font-size: 12.5px; border-radius: 999px; cursor: pointer;
+    border: 1px solid #d5e8dc; background: #eaf4ee; color: var(--brand-dark);
+  }
+  .demo-progress { flex: 1; height: 6px; border-radius: 999px; background: #eee7d8; overflow: hidden; }
+  .demo-progress i { display: block; height: 100%; width: 0; background: var(--brand); border-radius: 999px; }
+  .demo-count { font-size: 12px; color: #8a8d82; white-space: nowrap; }
+  .phone-wrap { display: flex; gap: 18px; align-items: center; margin-top: 18px; }
+  .phone { width: 186px; border: 6px solid #3e4741; border-radius: 26px; overflow: hidden; background: #fff; flex: none; }
+  .phone img { display: block; width: 100%; }
+  .phone-note { margin: 0; font-size: 13px; color: #7b7f74; }
+  .mock-hint { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 620px) {
+    .demo-caption { font-size: 12px; padding: 12px; }
+    .phone-wrap { flex-direction: column; align-items: flex-start; }
+  }
   @media (max-width: 860px) {
     body { padding: 32px 14px 56px; }
     .g3, .g4 { grid-template-columns: 1fr 1fr; }
@@ -327,18 +364,81 @@
     <div class="card sm stat"><b>26</b><span>项验收全通过</span></div>
   </div>
 
-  <h2><span class="num">8</span>5 分钟演示脚本</h2>
-  <div class="card timeline">
-    <div class="tl-row"><div class="tl-day">0:00</div><div class="tl-text">首页填表，提交后直接进入学习管理（不闪中间页）</div></div>
-    <div class="tl-row"><div class="tl-day">0:40</div><div class="tl-text">勾选任务、计时、写心得，刷新验证持久化</div></div>
-    <div class="tl-row"><div class="tl-day">1:30</div><div class="tl-text">24 周地图与阶段时间轴，说明两天上课一天自习</div></div>
-    <div class="tl-row"><div class="tl-day">2:20</div><div class="tl-text">AI 助教提问；再断开 Key 展示 Mock 降级与提示条</div></div>
-    <div class="tl-row"><div class="tl-day">3:20</div><div class="tl-text">AI 计划建议：对比表 → 拒绝不改 → 确认为补充任务</div></div>
-    <div class="tl-row"><div class="tl-day">4:10</div><div class="tl-text">导出 Excel，展示 5 个 sheet 与排版；手机访问展示响应式</div></div>
-    <div class="tl-row"><div class="tl-day">4:50</div><div class="tl-text">讲一个难点：长期记忆按领域检索 + 去标识化</div></div>
+  <h2><span class="num">8</span>真实界面演示</h2>
+  <div class="card demo-card">
+    <div class="demo-frame">
+      <div class="demo-bar"><i></i><i></i><i></i><span class="demo-url">127.0.0.1:8000/learn</span></div>
+      <div class="demo-viewport" id="demoViewport">
+        <img class="active" src="media/1-home.png" alt="首页填写个人信息" />
+        <img src="media/2-today.png" alt="学习管理首页今日任务" />
+        <img src="media/3-weeks.png" alt="24 周进度地图与阶段时间轴" />
+        <img src="media/4-ai.png" alt="AI 助教对话" />
+        <div class="demo-caption"><b id="demoIdx">01</b><span id="demoText">填写基础信息，一键生成 24 周计划</span></div>
+      </div>
+    </div>
+    <div class="demo-controls">
+      <button id="demoToggle" type="button">暂停</button>
+      <div class="demo-progress"><i id="demoBar"></i></div>
+      <span class="demo-count" id="demoCount">1 / 4</span>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone"><img src="media/5-mobile.png" alt="手机端今日任务" /></div>
+      <p class="phone-note">手机端用同一身份码访问，今日任务、打卡与计时同样可用，数据与电脑实时同步。</p>
+    </div>
+    <p class="mock-hint">以上均为系统真实运行界面截图，未使用模型生成的示意画面。</p>
   </div>
 
   <footer>AI 24 周学习计划系统 · 个人实战项目 · 技术栈 FastAPI + SQLite + 原生前端</footer>
 </div>
+<script>
+  (function () {
+    var viewport = document.getElementById("demoViewport");
+    if (!viewport) return;
+    var imgs = viewport.querySelectorAll("img");
+    var texts = [
+      "填写基础信息，一键生成 24 周计划",
+      "进入学习管理，默认展示今日任务与优先级",
+      "24 周地图与三阶段时间轴，进度一目了然",
+      "AI 助教结合学习记忆，给出针对性讲解"
+    ];
+    var idx = document.getElementById("demoIdx");
+    var txt = document.getElementById("demoText");
+    var count = document.getElementById("demoCount");
+    var bar = document.getElementById("demoBar");
+    var btn = document.getElementById("demoToggle");
+    var DUR = 4200, i = 0, elapsed = 0, timer = null, playing = false;
+
+    function render() {
+      for (var k = 0; k < imgs.length; k++) imgs[k].classList.toggle("active", k === i);
+      idx.textContent = ("0" + (i + 1)).slice(-2);
+      txt.textContent = texts[i];
+      count.textContent = (i + 1) + " / " + imgs.length;
+      bar.style.width = "0%";
+    }
+    function tick() {
+      elapsed += 100;
+      bar.style.width = Math.min(100, (elapsed / DUR) * 100) + "%";
+      if (elapsed >= DUR) {
+        elapsed = 0;
+        i = (i + 1) % imgs.length;
+        render();
+      }
+    }
+    function play() {
+      if (playing) return;
+      playing = true;
+      btn.textContent = "暂停";
+      timer = setInterval(tick, 100);
+    }
+    function pause() {
+      playing = false;
+      btn.textContent = "播放";
+      clearInterval(timer);
+    }
+    btn.addEventListener("click", function () { playing ? pause() : play(); });
+    render();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) play();
+  })();
+</script>
 </body>
 </html>
