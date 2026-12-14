@@ -124,14 +124,7 @@
   .demo-arrow.prev { left: 10px; }
   .demo-arrow.next { right: 10px; }
   .demo-caption b { font-size: 12px; letter-spacing: .08em; opacity: .75; }
-  .demo-controls { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-  .demo-controls button {
-    padding: 6px 14px; font-size: 12.5px; border-radius: 999px; cursor: pointer;
-    border: 1px solid #d5e8dc; background: #eaf4ee; color: var(--brand-dark);
-  }
-  .demo-progress { flex: 1; height: 6px; border-radius: 999px; background: #eee7d8; overflow: hidden; }
-  .demo-progress i { display: block; height: 100%; width: 0; background: var(--brand); border-radius: 999px; }
-  .demo-count { font-size: 12px; color: #8a8d82; white-space: nowrap; }
+  .demo-count { margin-left: auto; font-size: 12px; color: #fff; opacity: .8; white-space: nowrap; }
   .phone-wrap { display: flex; gap: 18px; align-items: center; margin-top: 18px; }
   .phone { width: 186px; border: 6px solid #3e4741; border-radius: 26px; overflow: hidden; background: #fff; flex: none; }
   .phone img { display: block; width: 100%; }
@@ -389,13 +382,12 @@
         </div>
         <button class="demo-arrow prev" id="demoPrev" type="button" aria-label="上一张">‹</button>
         <button class="demo-arrow next" id="demoNext" type="button" aria-label="下一张">›</button>
-        <div class="demo-caption"><b id="demoIdx">01</b><span id="demoText">填写基础信息，一键生成 24 周计划</span></div>
+        <div class="demo-caption">
+          <b id="demoIdx">01</b>
+          <span id="demoText">填写基础信息，一键生成 24 周计划</span>
+          <span class="demo-count" id="demoCount">1 / 4</span>
+        </div>
       </div>
-    </div>
-    <div class="demo-controls">
-      <button id="demoToggle" type="button">暂停</button>
-      <div class="demo-progress"><i id="demoBar"></i></div>
-      <span class="demo-count" id="demoCount">1 / 4</span>
     </div>
     <div class="phone-wrap">
       <div class="phone"><img src="media/5-mobile.png" alt="手机端今日任务" /></div>
@@ -421,54 +413,29 @@
     var idx = document.getElementById("demoIdx");
     var txt = document.getElementById("demoText");
     var count = document.getElementById("demoCount");
-    var bar = document.getElementById("demoBar");
-    var btn = document.getElementById("demoToggle");
     var prevBtn = document.getElementById("demoPrev");
     var nextBtn = document.getElementById("demoNext");
-    var DUR = 4200, i = 0, elapsed = 0, timer = null, playing = false;
+    var i = 0;
 
     function render() {
       track.style.transform = "translateX(" + (-i * 100) + "%)";
       idx.textContent = ("0" + (i + 1)).slice(-2);
       txt.textContent = texts[i];
       count.textContent = (i + 1) + " / " + imgs.length;
-      bar.style.width = "0%";
-      elapsed = 0;
     }
     function go(n) {
       i = (n + imgs.length) % imgs.length;
       render();
     }
-    function tick() {
-      elapsed += 100;
-      bar.style.width = Math.min(100, (elapsed / DUR) * 100) + "%";
-      if (elapsed >= DUR) {
-        i = (i + 1) % imgs.length;
-        render();
-      }
-    }
-    function play() {
-      if (playing) return;
-      playing = true;
-      btn.textContent = "暂停";
-      timer = setInterval(tick, 100);
-    }
-    function pause() {
-      playing = false;
-      btn.textContent = "播放";
-      clearInterval(timer);
-    }
-    btn.addEventListener("click", function () { playing ? pause() : play(); });
     prevBtn.addEventListener("click", function () { go(i - 1); });
     nextBtn.addEventListener("click", function () { go(i + 1); });
 
     // 鼠标拖动 / 手机滑动切换
-    var startX = 0, offset = 0, dragging = false, wasPlaying = false;
+    var startX = 0, offset = 0, dragging = false;
     viewport.addEventListener("pointerdown", function (e) {
       if (e.target.classList.contains("demo-arrow")) return;
-      dragging = true; wasPlaying = playing;
+      dragging = true;
       startX = e.clientX; offset = 0;
-      if (playing) pause();
       track.classList.add("dragging");
       viewport.classList.add("dragging");
       viewport.setPointerCapture(e.pointerId);
@@ -484,17 +451,15 @@
       track.classList.remove("dragging");
       viewport.classList.remove("dragging");
       var limit = Math.min(80, (viewport.clientWidth || 320) * 0.18);
-      if (offset <= -limit && i < imgs.length - 1) i += 1;
-      else if (offset >= limit && i > 0) i -= 1;
+      if (offset <= -limit) i = Math.min(i + 1, imgs.length - 1);
+      else if (offset >= limit) i = Math.max(i - 1, 0);
       offset = 0;
       render();
-      if (wasPlaying) play();
     }
     viewport.addEventListener("pointerup", endDrag);
     viewport.addEventListener("pointercancel", endDrag);
 
     render();
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) play();
   })();
 </script>
 </body>
