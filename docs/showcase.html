@@ -100,17 +100,29 @@
   .demo-bar i:nth-child(2) { background: #e3c98a; }
   .demo-bar i:nth-child(3) { background: #a9cfb7; }
   .demo-url { margin-left: 10px; font-size: 11.5px; color: #8b8f84; font-family: ui-monospace, Consolas, monospace; }
-  .demo-viewport { position: relative; aspect-ratio: 16 / 9; background: #f3efe4; overflow: hidden; }
-  .demo-viewport img {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; object-position: top center; opacity: 0; transition: opacity .7s ease;
+  .demo-viewport { position: relative; aspect-ratio: 16 / 9; background: #f3efe4; overflow: hidden; cursor: grab; }
+  .demo-viewport.dragging { cursor: grabbing; }
+  .demo-track { display: flex; height: 100%; transition: transform .55s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+  .demo-track.dragging { transition: none; }
+  .demo-track img {
+    flex: 0 0 100%; width: 100%; height: 100%;
+    object-fit: cover; object-position: top center;
+    user-select: none; -webkit-user-drag: none; pointer-events: none;
   }
-  .demo-viewport img.active { opacity: 1; }
   .demo-caption {
     position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: center;
-    padding: 14px 16px; color: #fff; font-size: 13px;
+    padding: 14px 16px; color: #fff; font-size: 13px; pointer-events: none;
     background: linear-gradient(transparent, rgba(30, 38, 32, .78));
   }
+  .demo-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px;
+    display: grid; place-items: center; padding: 0; font-size: 16px; line-height: 1; cursor: pointer;
+    font-family: inherit; color: var(--brand-dark); background: rgba(255, 255, 255, .82); border: 1px solid var(--line);
+    border-radius: 50%; opacity: .85; transition: opacity .2s ease, background .2s ease;
+  }
+  .demo-arrow:hover { opacity: 1; background: #fff; }
+  .demo-arrow.prev { left: 10px; }
+  .demo-arrow.next { right: 10px; }
   .demo-caption b { font-size: 12px; letter-spacing: .08em; opacity: .75; }
   .demo-controls { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
   .demo-controls button {
@@ -369,10 +381,14 @@
     <div class="demo-frame">
       <div class="demo-bar"><i></i><i></i><i></i><span class="demo-url">127.0.0.1:8000/learn</span></div>
       <div class="demo-viewport" id="demoViewport">
-        <img class="active" src="media/1-home.png" alt="首页填写个人信息" />
-        <img src="media/2-today.png" alt="学习管理首页今日任务" />
-        <img src="media/3-weeks.png" alt="24 周进度地图与阶段时间轴" />
-        <img src="media/4-ai.png" alt="AI 助教对话" />
+        <div class="demo-track" id="demoTrack">
+          <img src="media/1-home.png" alt="首页填写个人信息" />
+          <img src="media/2-today.png" alt="学习管理首页今日任务" />
+          <img src="media/3-weeks.png" alt="24 周进度地图与阶段时间轴" />
+          <img src="media/4-ai.png" alt="AI 助教对话" />
+        </div>
+        <button class="demo-arrow prev" id="demoPrev" type="button" aria-label="上一张">‹</button>
+        <button class="demo-arrow next" id="demoNext" type="button" aria-label="下一张">›</button>
         <div class="demo-caption"><b id="demoIdx">01</b><span id="demoText">填写基础信息，一键生成 24 周计划</span></div>
       </div>
     </div>
@@ -394,7 +410,8 @@
   (function () {
     var viewport = document.getElementById("demoViewport");
     if (!viewport) return;
-    var imgs = viewport.querySelectorAll("img");
+    var track = document.getElementById("demoTrack");
+    var imgs = track.querySelectorAll("img");
     var texts = [
       "填写基础信息，一键生成 24 周计划",
       "进入学习管理，默认展示今日任务与优先级",
@@ -406,20 +423,26 @@
     var count = document.getElementById("demoCount");
     var bar = document.getElementById("demoBar");
     var btn = document.getElementById("demoToggle");
+    var prevBtn = document.getElementById("demoPrev");
+    var nextBtn = document.getElementById("demoNext");
     var DUR = 4200, i = 0, elapsed = 0, timer = null, playing = false;
 
     function render() {
-      for (var k = 0; k < imgs.length; k++) imgs[k].classList.toggle("active", k === i);
+      track.style.transform = "translateX(" + (-i * 100) + "%)";
       idx.textContent = ("0" + (i + 1)).slice(-2);
       txt.textContent = texts[i];
       count.textContent = (i + 1) + " / " + imgs.length;
       bar.style.width = "0%";
+      elapsed = 0;
+    }
+    function go(n) {
+      i = (n + imgs.length) % imgs.length;
+      render();
     }
     function tick() {
       elapsed += 100;
       bar.style.width = Math.min(100, (elapsed / DUR) * 100) + "%";
       if (elapsed >= DUR) {
-        elapsed = 0;
         i = (i + 1) % imgs.length;
         render();
       }
@@ -436,6 +459,40 @@
       clearInterval(timer);
     }
     btn.addEventListener("click", function () { playing ? pause() : play(); });
+    prevBtn.addEventListener("click", function () { go(i - 1); });
+    nextBtn.addEventListener("click", function () { go(i + 1); });
+
+    // 鼠标拖动 / 手机滑动切换
+    var startX = 0, offset = 0, dragging = false, wasPlaying = false;
+    viewport.addEventListener("pointerdown", function (e) {
+      if (e.target.classList.contains("demo-arrow")) return;
+      dragging = true; wasPlaying = playing;
+      startX = e.clientX; offset = 0;
+      if (playing) pause();
+      track.classList.add("dragging");
+      viewport.classList.add("dragging");
+      viewport.setPointerCapture(e.pointerId);
+    });
+    viewport.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      offset = e.clientX - startX;
+      track.style.transform = "translateX(calc(" + (-i * 100) + "% + " + offset + "px))";
+    });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove("dragging");
+      viewport.classList.remove("dragging");
+      var limit = Math.min(80, (viewport.clientWidth || 320) * 0.18);
+      if (offset <= -limit && i < imgs.length - 1) i += 1;
+      else if (offset >= limit && i > 0) i -= 1;
+      offset = 0;
+      render();
+      if (wasPlaying) play();
+    }
+    viewport.addEventListener("pointerup", endDrag);
+    viewport.addEventListener("pointercancel", endDrag);
+
     render();
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) play();
   })();
