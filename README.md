@@ -42,16 +42,17 @@ docker build -t ai-study-plan .
 docker run -p 8000:8000 --env-file .env ai-study-plan
 ```
 
-Hugging Face Spaces 的 Docker 空间需要付费 PRO，本仓库不采用。
+Hugging Face Spaces 的 Docker / Gradio 空间需要付费 PRO；Render 目前要求绑卡。两者均不采用。
 
-Render（免费 Web Service，不绑卡，推荐）：
+GitHub Codespaces（免费额度，不绑卡，推荐）：
 
-1. 用 GitHub 登录 https://render.com
-2. 打开 https://render.com/deploy?repo=https://github.com/yangyali-max/ai-study-plan ，按提示创建 Blueprint（配置见仓库 `render.yaml`）
-3. 创建时填写 `LLM_API_KEY`（其余变量已预置），不要填到公开变量里
-4. 构建完成后得到 `https://<服务名>.onrender.com` 公开网址
+1. 在 GitHub 仓库页点 **Code → Codespaces → Create codespace on main**
+2. 首次启动会自动安装依赖并运行服务（配置见 `.devcontainer/devcontainer.json`）
+3. 在 GitHub 账号的 **Settings → Codespaces → Secrets** 中添加 `LLM_API_KEY`（新建 codespace 时注入）
+4. 打开 Codespace 的 **Ports** 面板，8000 端口已设为 Public，复制转发网址即可分享给他人
+5. 免费额度（个人账号通常每月 60 小时 2 核）用尽或删除 Codespace 后服务停止
 
-> 注意：Render 免费实例空闲会休眠，首次打开需等待约 30 秒；免费实例没有持久磁盘，重启/重新部署后 `data/study.db`、`output/`、`uploads/` 可能被清空，请定期用系统内「导出 JSON / Excel」备份。需要持久化应挂载付费磁盘或改用云数据库。不要把 Key 填到公开变量里，必须使用 Secret。
+> 注意：Codespaces 的磁盘在实例停止后仍保留，但删除 Codespace 会丢失 `data/study.db`、`output/`、`uploads/`，请定期用系统内「导出 JSON / Excel」备份。不要把 Key 提交到仓库，使用 Codespaces Secret。
 
 ---
 
