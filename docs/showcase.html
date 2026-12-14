@@ -147,7 +147,7 @@
 
   <h2><span class="num">2</span>整体架构</h2>
   <div class="diagram">
-    <svg viewBox="0 0 960 430" role="img" aria-label="系统架构图">
+    <svg viewBox="0 0 980 460" role="img" aria-label="系统架构图">
       <defs>
         <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
           <path d="M0,0 L9,4.5 L0,9 z" fill="#b9c4b7" />
@@ -157,45 +157,53 @@
         </marker>
       </defs>
 
-      <rect class="svc-box green" x="330" y="24" width="300" height="66" rx="12" />
-      <text class="svc-label" x="480" y="52" text-anchor="middle">浏览器 · 首页 / 学习管理</text>
-      <text class="svc-sub" x="480" y="72" text-anchor="middle">原生 HTML + CSS + JS，响应式</text>
+      <rect class="svc-box green" x="330" y="16" width="320" height="64" rx="12" />
+      <text class="svc-label" x="490" y="42" text-anchor="middle">浏览器 · 首页 / 学习管理</text>
+      <text class="svc-sub" x="490" y="62" text-anchor="middle">原生 HTML + CSS + JS，响应式</text>
 
-      <path class="arrow" d="M480,90 L480,128" />
+      <path class="arrow" d="M490,80 L490,112" />
 
-      <rect class="svc-box" x="300" y="130" width="360" height="78" rx="12" />
-      <text class="svc-label" x="480" y="158" text-anchor="middle">FastAPI 业务层</text>
-      <text class="svc-sub" x="480" y="178" text-anchor="middle">校验 · 路由 · 编排 · 错误处理 · CORS</text>
-      <text class="svc-sub" x="480" y="194" text-anchor="middle">49 个 API</text>
+      <rect class="svc-box" x="310" y="112" width="360" height="72" rx="12" />
+      <text class="svc-label" x="490" y="140" text-anchor="middle">FastAPI 业务层</text>
+      <text class="svc-sub" x="490" y="158" text-anchor="middle">校验 · 路由 · 编排 · 错误处理 · CORS</text>
+      <text class="svc-sub" x="490" y="174" text-anchor="middle">49 个 API</text>
 
-      <path class="arrow" d="M480,208 L480,236" />
-      <path class="arrow" d="M330,246 L150,246 L150,300" />
-      <path class="arrow" d="M430,246 L430,300" />
-      <path class="arrow" d="M530,246 L530,300" />
-      <path class="arrow" d="M630,246 L810,246 L810,300" />
+      <path class="arrow" d="M490,184 L490,208" />
+      <path class="arrow" d="M140,208 L840,208" />
+      <path class="arrow" d="M140,208 L140,238" />
+      <path class="arrow" d="M372,208 L372,238" />
+      <path class="arrow" d="M600,208 L600,238" />
+      <path class="arrow" d="M840,208 L840,238" />
 
-      <rect class="svc-box" x="40" y="302" width="220" height="86" rx="12" />
-      <text class="svc-label" x="150" y="330" text-anchor="middle">planner 计划引擎</text>
-      <text class="svc-sub" x="150" y="350" text-anchor="middle">24 周 → 168 天 → 约 450 条任务</text>
-      <text class="svc-sub" x="150" y="366" text-anchor="middle">两天上课 + 一天自习</text>
+      <rect class="svc-box" x="30" y="238" width="220" height="88" rx="12" />
+      <text class="svc-label" x="140" y="266" text-anchor="middle">planner 计划引擎</text>
+      <text class="svc-sub" x="140" y="286" text-anchor="middle">24 周 → 168 天 → 约 450 条任务</text>
+      <text class="svc-sub" x="140" y="302" text-anchor="middle">两天上课 + 一天自习</text>
 
-      <rect class="svc-box" x="320" y="302" width="220" height="86" rx="12" />
-      <text class="svc-label" x="430" y="330" text-anchor="middle">SQLite / SQLAlchemy</text>
-      <text class="svc-sub" x="430" y="350" text-anchor="middle">任务 · 打卡 · 复盘 · 会话</text>
-      <text class="svc-sub" x="430" y="366" text-anchor="middle">项目 · 资料 · 考核 · 额度</text>
+      <rect class="svc-box" x="262" y="238" width="220" height="88" rx="12" />
+      <text class="svc-label" x="372" y="266" text-anchor="middle">SQLite / SQLAlchemy</text>
+      <text class="svc-sub" x="372" y="286" text-anchor="middle">任务 · 打卡 · 复盘 · 会话</text>
+      <text class="svc-sub" x="372" y="302" text-anchor="middle">项目 · 资料 · 考核 · 额度</text>
 
-      <rect class="svc-box" x="600" y="302" width="220" height="86" rx="12" />
-      <text class="svc-label" x="710" y="330" text-anchor="middle">excel 导出</text>
-      <text class="svc-sub" x="710" y="350" text-anchor="middle">计划工作簿 + 5 sheet 统计</text>
-      <text class="svc-sub" x="710" y="366" text-anchor="middle">居中 · 换行 · 自动行高</text>
+      <rect class="svc-box" x="490" y="238" width="220" height="88" rx="12" />
+      <text class="svc-label" x="600" y="266" text-anchor="middle">excel 导出</text>
+      <text class="svc-sub" x="600" y="286" text-anchor="middle">计划工作簿 + 5 sheet 统计</text>
+      <text class="svc-sub" x="600" y="302" text-anchor="middle">居中 · 换行 · 自动行高</text>
 
-      <path class="arrow" d="M840,246 L840,180" />
-      <rect class="svc-box amber" x="740" y="96" width="200" height="82" rx="12" />
-      <text class="svc-label" x="840" y="124" text-anchor="middle">免费 AI 模型</text>
-      <text class="svc-sub" x="840" y="144" text-anchor="middle">GLM-4-Flash / SenseNova</text>
-      <text class="svc-sub" x="840" y="160" text-anchor="middle">OpenAI 兼容 · Secret 注入</text>
+      <rect class="svc-box green" x="730" y="238" width="220" height="88" rx="12" />
+      <text class="svc-label" x="840" y="266" text-anchor="middle">AI 适配层</text>
+      <text class="svc-sub" x="840" y="286" text-anchor="middle">超时 / 错误分类 / 额度保护</text>
+      <text class="svc-sub" x="840" y="302" text-anchor="middle">OpenAI 兼容 · Mock 降级</text>
 
-      <path class="arrow-amber" d="M740,137 L660,137 L660,209" />
+      <path class="arrow" d="M840,326 L840,366" />
+      <rect class="svc-box amber" x="730" y="366" width="220" height="64" rx="12" />
+      <text class="svc-label" x="840" y="394" text-anchor="middle">免费 AI 模型</text>
+      <text class="svc-sub" x="840" y="414" text-anchor="middle">GLM-4-Flash / SenseNova</text>
+
+      <path class="arrow-amber" d="M770,326 L770,346 L572,346 L572,366" />
+      <rect class="svc-box" x="452" y="366" width="240" height="64" rx="12" />
+      <text class="svc-label" x="572" y="394" text-anchor="middle">Mock 结构化回答</text>
+      <text class="svc-sub" x="572" y="414" text-anchor="middle">前端明确提示真实原因</text>
     </svg>
   </div>
 
@@ -257,7 +265,7 @@
 
   <h2><span class="num">5</span>关键难点：AI 永不「假装成功」</h2>
   <div class="diagram">
-    <svg viewBox="0 0 960 260" role="img" aria-label="AI 降级流程">
+    <svg viewBox="0 0 960 310" role="img" aria-label="AI 降级流程">
       <defs>
         <marker id="arrowhead3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
           <path d="M0,0 L9,4.5 L0,9 z" fill="#b9c4b7" />
@@ -282,7 +290,6 @@
       <text class="svc-sub" x="554" y="144" text-anchor="middle">ai_mode = remote</text>
 
       <path class="arrow-amber" d="M300,174 L300,214 L452,214" marker-end="url(#arrowAmber2)" />
-      <text class="svc-sub" x="330" y="206">超时 / 401 / 402 / 429 / 网络异常</text>
 
       <rect class="svc-box amber" x="454" y="188" width="240" height="66" rx="12" />
       <text class="svc-label" x="574" y="216" text-anchor="middle">降级 Mock + 明确提示</text>
@@ -292,6 +299,8 @@
       <rect class="svc-box" x="742" y="188" width="198" height="66" rx="12" />
       <text class="svc-label" x="841" y="216" text-anchor="middle">前端黄色提示条</text>
       <text class="svc-sub" x="841" y="236" text-anchor="middle">写明真实原因</text>
+
+      <text class="svc-sub" x="574" y="282" text-anchor="middle">触发条件：超时 / 401 鉴权失败 / 402 额度耗尽 / 429 限流 / 网络异常</text>
     </svg>
   </div>
   <div class="note">额度耗尽时直接停止请求并提示「今日额度已用完，请明天再试」，绝不自动切换收费模型。</div>
