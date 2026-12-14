@@ -42,14 +42,16 @@ docker build -t ai-study-plan .
 docker run -p 8000:8000 --env-file .env ai-study-plan
 ```
 
-Hugging Face Spaces（免费 Docker 空间，无需绑卡）：
+Hugging Face Spaces 的 Docker 空间需要付费 PRO，本仓库不采用。
 
-1. 注册/登录 https://huggingface.co ，新建 Space，SDK 选 **Docker**，硬件选免费 CPU
-2. 在 Space 的 Settings → Variables and secrets 中添加 Secret：`LLM_API_KEY`（必填）、`LLM_MODEL`、`LLM_BASE_URL`、`LLM_TIMEOUT`
-3. 把本仓库代码推到该 Space 的 Git 仓库（或在 Space 网页端上传），等待构建完成即可得到公开网址
+Render（免费 Web Service，不绑卡，推荐）：
 
-> 注意：免费容器实例重启/重建后，`data/study.db`、`output/`、`uploads/` 可能被清空。请定期用系统内「导出 JSON / Excel」备份；需要持久化应挂载磁盘或改用云数据库。
-> 不要在任何平台的公开变量里填写 Key，必须使用 Secret。
+1. 用 GitHub 登录 https://render.com
+2. 打开 https://render.com/deploy?repo=https://github.com/yangyali-max/ai-study-plan ，按提示创建 Blueprint（配置见仓库 `render.yaml`）
+3. 创建时填写 `LLM_API_KEY`（其余变量已预置），不要填到公开变量里
+4. 构建完成后得到 `https://<服务名>.onrender.com` 公开网址
+
+> 注意：Render 免费实例空闲会休眠，首次打开需等待约 30 秒；免费实例没有持久磁盘，重启/重新部署后 `data/study.db`、`output/`、`uploads/` 可能被清空，请定期用系统内「导出 JSON / Excel」备份。需要持久化应挂载付费磁盘或改用云数据库。不要把 Key 填到公开变量里，必须使用 Secret。
 
 ---
 

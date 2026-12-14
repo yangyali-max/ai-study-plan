@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: ai-study-plan
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://open.bigmodel.cn/api/paas/v4
+      - key: LLM_MODEL
+        value: glm-4-flash
+      - key: LLM_TIMEOUT
+        value: "90"
+      - key: AI_DAILY_REQUEST_LIMIT
+        value: "30"
+      - key: AI_PER_MINUTE_LIMIT
+        value: "6"
