@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 个性化 24 周学习计划系统 · 项目介绍</title>
+<style>
+  :root {
+    --brand: #6fae8b;
+    --brand-dark: #4c8f6c;
+    --brand-soft: #eaf4ee;
+    --bg: #faf7f0;
+    --card: #fffdf8;
+    --ink: #33362f;
+    --muted: #8a8d82;
+    --line: #eae5d9;
+    --amber: #d99a3d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 56px 20px 80px;
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    line-height: 1.7;
+    background:
+      radial-gradient(900px 420px at 10% -10%, #f1f8f2, transparent 60%),
+      radial-gradient(800px 400px at 95% 0%, rgba(217,154,61,.08), transparent 60%),
+      var(--bg);
+  }
+  .page { max-width: 1040px; margin: 0 auto; }
+  .hero { text-align: center; margin-bottom: 44px; }
+  .pill {
+    display: inline-block; padding: 5px 14px; font-size: 12px; font-weight: 700;
+    letter-spacing: .08em; color: var(--brand-dark); background: var(--brand-soft);
+    border: 1px solid #d5e8dc; border-radius: 999px;
+  }
+  h1 {
+    margin: 16px 0 10px; font-size: clamp(26px, 4vw, 38px); font-weight: 800;
+    letter-spacing: .01em;
+  }
+  .sub { margin: 0 auto; max-width: 720px; color: var(--muted); font-size: 15px; }
+  .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .chip {
+    padding: 4px 12px; font-size: 12px; color: #5e7266;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  }
+  h2 { margin: 46px 0 18px; font-size: 21px; }
+  h2 .num {
+    display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px;
+    font-size: 13px; color: #fff; background: var(--brand); border-radius: 9px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; box-shadow: 0 16px 32px -30px rgba(60,60,40,.5);
+  }
+  .grid { display: grid; gap: 14px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .sm { padding: 18px; }
+  .icon { font-size: 20px; }
+  .t { margin: 8px 0 4px; font-size: 14.5px; font-weight: 800; }
+  .d { margin: 0; font-size: 13px; color: #7b7f74; }
+  .stat { text-align: center; }
+  .stat b { display: block; font-size: 28px; color: var(--brand-dark); line-height: 1.2; }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+  .diagram { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  svg { display: block; width: 100%; height: auto; }
+  .svc-box { fill: #fff; stroke: #d9d3c4; stroke-width: 1.4; rx: 10; }
+  .svc-box.green { fill: #f3faf5; stroke: #bfdcc9; }
+  .svc-box.amber { fill: #fdf6e8; stroke: #e8c987; }
+  .svc-label { font: 600 13px "PingFang SC","Microsoft YaHei",sans-serif; fill: #3c4a41; }
+  .svc-sub { font: 400 11px "PingFang SC","Microsoft YaHei",sans-serif; fill: #8a8d82; }
+  .arrow { stroke: #b9c4b7; stroke-width: 1.6; fill: none; marker-end: url(#arrowhead); }
+  .arrow-amber { stroke: #d99a3d; stroke-width: 1.8; fill: none; marker-end: url(#arrowAmber); }
+  ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: #5d635a; }
+  ul.clean li { margin: 4px 0; }
+  .timeline { position: relative; margin-top: 8px; }
+  .tl-row { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px dashed #e8e3d6; }
+  .tl-row:last-child { border-bottom: none; }
+  .tl-day { font-size: 12.5px; font-weight: 800; color: var(--brand-dark); }
+  .tl-text { font-size: 13.5px; color: #5d635a; }
+  .stage-bar { display: flex; gap: 6px; margin-top: 10px; }
+  .stage { flex: 1; padding: 14px 16px; border-radius: 12px; font-size: 13px; }
+  .s1 { background: #eaf4ee; border: 1px solid #cfe6d8; }
+  .s2 { background: #f3f7ec; border: 1px solid #dde7cd; }
+  .s3 { background: #fdf6e8; border: 1px solid #eddcb8; }
+  .stage b { display: block; margin-bottom: 4px; font-size: 13.5px; color: #476b58; }
+  .note {
+    margin-top: 14px; padding: 12px 16px; font-size: 13px; color: #8a5a1d;
+    background: #fdf5e3; border-left: 3px solid var(--amber); border-radius: 8px;
+  }
+  footer { margin-top: 56px; text-align: center; font-size: 12.5px; color: #a3a79c; }
+  @media (max-width: 860px) {
+    body { padding: 32px 14px 56px; }
+    .g3, .g4 { grid-template-columns: 1fr 1fr; }
+    .g2 { grid-template-columns: 1fr; }
+    .stage-bar { flex-direction: column; }
+  }
+  @media (max-width: 520px) {
+    .g3, .g4 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card, .diagram { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <span class="pill">个人实战项目 · 面试展示</span>
+    <h1>AI 个性化 24 周学习计划<br />与学习管理系统</h1>
+    <p class="sub">
+      从「生成一份计划」到「每天真的学下去」：把计划、打卡、复盘、AI 辅导、项目沉淀与能力评估串成闭环。
+      无 Key 自动降级 Mock，零成本即可完整演示。
+    </p>
+    <div class="chips">
+      <span class="chip">FastAPI</span>
+      <span class="chip">SQLite / SQLAlchemy</span>
+      <span class="chip">原生 HTML/CSS/JS</span>
+      <span class="chip">OpenAI 兼容免费模型</span>
+      <span class="chip">openpyxl</span>
+      <span class="chip">响应式</span>
+    </div>
+  </header>
+
+  <h2><span class="num">1</span>解决什么问题</h2>
+  <div class="grid g3">
+    <div class="card sm">
+      <span class="icon">🗓️</span>
+      <p class="t">计划不可执行</p>
+      <p class="d">课程是线性的，但每个人的基础、作息、速度不同，计划写完就搁置。</p>
+    </div>
+    <div class="card sm">
+      <span class="icon">🔁</span>
+      <p class="t">缺少执行闭环</p>
+      <p class="d">没有每日任务、打卡、计时与复盘，进度无法量化，也难以坚持。</p>
+    </div>
+    <div class="card sm">
+      <span class="icon">🤖</span>
+      <p class="t">卡点无人辅导</p>
+      <p class="d">报错和概念卡点时缺少即时讲解，容易中断；AI 又担心费用与不稳定。</p>
+    </div>
+  </div>
+
+  <h2><span class="num">2</span>整体架构</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 960 430" role="img" aria-label="系统架构图">
+      <defs>
+        <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#b9c4b7" />
+        </marker>
+        <marker id="arrowAmber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#d99a3d" />
+        </marker>
+      </defs>
+
+      <rect class="svc-box green" x="330" y="24" width="300" height="66" rx="12" />
+      <text class="svc-label" x="480" y="52" text-anchor="middle">浏览器 · 首页 / 学习管理</text>
+      <text class="svc-sub" x="480" y="72" text-anchor="middle">原生 HTML + CSS + JS，响应式</text>
+
+      <path class="arrow" d="M480,90 L480,128" />
+
+      <rect class="svc-box" x="300" y="130" width="360" height="78" rx="12" />
+      <text class="svc-label" x="480" y="158" text-anchor="middle">FastAPI 业务层</text>
+      <text class="svc-sub" x="480" y="178" text-anchor="middle">校验 · 路由 · 编排 · 错误处理 · CORS</text>
+      <text class="svc-sub" x="480" y="194" text-anchor="middle">49 个 API</text>
+
+      <path class="arrow" d="M480,208 L480,236" />
+      <path class="arrow" d="M330,246 L150,246 L150,300" />
+      <path class="arrow" d="M430,246 L430,300" />
+      <path class="arrow" d="M530,246 L530,300" />
+      <path class="arrow" d="M630,246 L810,246 L810,300" />
+
+      <rect class="svc-box" x="40" y="302" width="220" height="86" rx="12" />
+      <text class="svc-label" x="150" y="330" text-anchor="middle">planner 计划引擎</text>
+      <text class="svc-sub" x="150" y="350" text-anchor="middle">24 周 → 168 天 → 约 450 条任务</text>
+      <text class="svc-sub" x="150" y="366" text-anchor="middle">两天上课 + 一天自习</text>
+
+      <rect class="svc-box" x="320" y="302" width="220" height="86" rx="12" />
+      <text class="svc-label" x="430" y="330" text-anchor="middle">SQLite / SQLAlchemy</text>
+      <text class="svc-sub" x="430" y="350" text-anchor="middle">任务 · 打卡 · 复盘 · 会话</text>
+      <text class="svc-sub" x="430" y="366" text-anchor="middle">项目 · 资料 · 考核 · 额度</text>
+
+      <rect class="svc-box" x="600" y="302" width="220" height="86" rx="12" />
+      <text class="svc-label" x="710" y="330" text-anchor="middle">excel 导出</text>
+      <text class="svc-sub" x="710" y="350" text-anchor="middle">计划工作簿 + 5 sheet 统计</text>
+      <text class="svc-sub" x="710" y="366" text-anchor="middle">居中 · 换行 · 自动行高</text>
+
+      <path class="arrow" d="M840,246 L840,180" />
+      <rect class="svc-box amber" x="740" y="96" width="200" height="82" rx="12" />
+      <text class="svc-label" x="840" y="124" text-anchor="middle">免费 AI 模型</text>
+      <text class="svc-sub" x="840" y="144" text-anchor="middle">GLM-4-Flash / SenseNova</text>
+      <text class="svc-sub" x="840" y="160" text-anchor="middle">OpenAI 兼容 · Secret 注入</text>
+
+      <path class="arrow-amber" d="M740,137 L660,137 L660,209" />
+      <rect class="svc-box" x="560" y="232" width="200" height="0" />
+    </svg>
+  </div>
+
+  <h2><span class="num">3</span>用户旅程</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 960 170" role="img" aria-label="用户使用流程">
+      <defs>
+        <marker id="arrowhead2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#b9c4b7" />
+        </marker>
+      </defs>
+      <g>
+        <rect class="svc-box green" x="20" y="42" width="132" height="72" rx="12" />
+        <text class="svc-label" x="86" y="72" text-anchor="middle">填写信息</text>
+        <text class="svc-sub" x="86" y="92" text-anchor="middle">校验 / 劝退分支</text>
+
+        <path class="arrow" d="M152,78 L196,78" marker-end="url(#arrowhead2)" />
+
+        <rect class="svc-box green" x="198" y="42" width="132" height="72" rx="12" />
+        <text class="svc-label" x="264" y="72" text-anchor="middle">生成 24 周计划</text>
+        <text class="svc-sub" x="264" y="92" text-anchor="middle">AI / Mock + Excel</text>
+
+        <path class="arrow" d="M330,78 L374,78" marker-end="url(#arrowhead2)" />
+
+        <rect class="svc-box" x="376" y="42" width="132" height="72" rx="12" />
+        <text class="svc-label" x="442" y="72" text-anchor="middle">每日任务</text>
+        <text class="svc-sub" x="442" y="92" text-anchor="middle">打卡 / 计时 / 心得</text>
+
+        <path class="arrow" d="M508,78 L552,78" marker-end="url(#arrowhead2)" />
+
+        <rect class="svc-box" x="554" y="42" width="132" height="72" rx="12" />
+        <text class="svc-label" x="620" y="72" text-anchor="middle">复盘 + AI 辅导</text>
+        <text class="svc-sub" x="620" y="92" text-anchor="middle">诊断 / 计划建议</text>
+
+        <path class="arrow" d="M686,78 L730,78" marker-end="url(#arrowhead2)" />
+
+        <rect class="svc-box" x="732" y="42" width="100" height="72" rx="12" />
+        <text class="svc-label" x="782" y="72" text-anchor="middle">项目沉淀</text>
+        <text class="svc-sub" x="782" y="92" text-anchor="middle">作品集</text>
+
+        <path class="arrow" d="M832,78 L868,78" marker-end="url(#arrowhead2)" />
+
+        <rect class="svc-box amber" x="870" y="42" width="70" height="72" rx="12" />
+        <text class="svc-label" x="905" y="72" text-anchor="middle">毕业</text>
+        <text class="svc-sub" x="905" y="92" text-anchor="middle">能力报告</text>
+      </g>
+    </svg>
+  </div>
+
+  <h2><span class="num">4</span>核心功能</h2>
+  <div class="grid g3">
+    <div class="card sm"><span class="icon">📝</span><p class="t">计划生成</p><p class="d">表单校验、学历劝退、24 周拆分、Excel 落盘。</p></div>
+    <div class="card sm"><span class="icon">✅</span><p class="t">今日任务</p><p class="d">高/中/低优先级，打卡、计时、补录、顺延需确认。</p></div>
+    <div class="card sm"><span class="icon">🗺️</span><p class="t">24 周地图</p><p class="d">周卡片、阶段时间轴、完成率一屏掌握。</p></div>
+    <div class="card sm"><span class="icon">📊</span><p class="t">学习复盘</p><p class="d">手动生成，仪表盘 + AI 深度分析，历史可查。</p></div>
+    <div class="card sm"><span class="icon">💬</span><p class="t">AI 助教</p><p class="d">多会话、任务内嵌辅导、长期记忆、计划建议确认制。</p></div>
+    <div class="card sm"><span class="icon">🎓</span><p class="t">考核与毕业</p><p class="d">阶段三条件通过、补强任务、毕业能力报告。</p></div>
+  </div>
+
+  <h2><span class="num">5</span>关键难点：AI 永不「假装成功」</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 960 260" role="img" aria-label="AI 降级流程">
+      <defs>
+        <marker id="arrowhead3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#b9c4b7" />
+        </marker>
+        <marker id="arrowAmber2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#d99a3d" />
+        </marker>
+      </defs>
+      <rect class="svc-box green" x="20" y="96" width="150" height="66" rx="12" />
+      <text class="svc-label" x="95" y="124" text-anchor="middle">用户提问</text>
+      <text class="svc-sub" x="95" y="144" text-anchor="middle">额度 / 频率 / 长度校验</text>
+
+      <path class="arrow" d="M170,129 L222,129" marker-end="url(#arrowhead3)" />
+
+      <polygon points="300,84 380,129 300,174 220,129" fill="#fff" stroke="#d9d3c4" stroke-width="1.4" />
+      <text class="svc-label" x="300" y="126" text-anchor="middle">调用模型</text>
+      <text class="svc-sub" x="300" y="144" text-anchor="middle">成功？</text>
+
+      <path class="arrow" d="M380,129 L452,129" marker-end="url(#arrowhead3)" />
+      <rect class="svc-box green" x="454" y="96" width="200" height="66" rx="12" />
+      <text class="svc-label" x="554" y="124" text-anchor="middle">真实回答</text>
+      <text class="svc-sub" x="554" y="144" text-anchor="middle">ai_mode = remote</text>
+
+      <path class="arrow-amber" d="M300,174 L300,214 L452,214" marker-end="url(#arrowAmber2)" />
+      <text class="svc-sub" x="330" y="206">超时 / 401 / 402 / 429 / 网络异常</text>
+
+      <rect class="svc-box amber" x="454" y="188" width="240" height="66" rx="12" />
+      <text class="svc-label" x="574" y="216" text-anchor="middle">降级 Mock + 明确提示</text>
+      <text class="svc-sub" x="574" y="236" text-anchor="middle">不重试、不切换付费模型、不扣费</text>
+
+      <path class="arrow" d="M694,221 L740,221" marker-end="url(#arrowhead3)" />
+      <rect class="svc-box" x="742" y="188" width="198" height="66" rx="12" />
+      <text class="svc-label" x="841" y="216" text-anchor="middle">前端黄色提示条</text>
+      <text class="svc-sub" x="841" y="236" text-anchor="middle">写明真实原因</text>
+    </svg>
+  </div>
+  <div class="note">额度耗尽时直接停止请求并提示「今日额度已用完，请明天再试」，绝不自动切换收费模型。</div>
+
+  <h2><span class="num">6</span>24 周节奏</h2>
+  <div class="card">
+    <div class="stage-bar">
+      <div class="stage s1"><b>第 1–8 周 · 第一阶段</b>Vibe Coding 氛围编程，跑通 AI 全栈项目开发流程</div>
+      <div class="stage s2"><b>第 9–16 周 · 第二阶段</b>Python 智能体 Agent 开发：工具调用、记忆、多轮任务</div>
+      <div class="stage s3"><b>第 17–24 周 · 第三阶段</b>Java 业务 + Python AI 模块的企业级前后端融合项目</div>
+    </div>
+    <ul class="clean">
+      <li>固定时间：上午 08:30–12:30、下午 14:30–18:30、晚自习 2–3 小时</li>
+      <li>固定节奏：两天上课 + 一天自习/休息；自习日仅可选复习，不计入完成率</li>
+      <li>AI 只个性化任务量、难度、复习频率与辅导方式，不改变阶段顺序</li>
+    </ul>
+  </div>
+
+  <h2><span class="num">7</span>工程数据</h2>
+  <div class="grid g4">
+    <div class="card sm stat"><b>24</b><span>周计划</span></div>
+    <div class="card sm stat"><b>450+</b><span>条任务</span></div>
+    <div class="card sm stat"><b>49</b><span>个 API</span></div>
+    <div class="card sm stat"><b>26</b><span>项验收全通过</span></div>
+  </div>
+
+  <h2><span class="num">8</span>5 分钟演示脚本</h2>
+  <div class="card timeline">
+    <div class="tl-row"><div class="tl-day">0:00</div><div class="tl-text">首页填表，提交后直接进入学习管理（不闪中间页）</div></div>
+    <div class="tl-row"><div class="tl-day">0:40</div><div class="tl-text">勾选任务、计时、写心得，刷新验证持久化</div></div>
+    <div class="tl-row"><div class="tl-day">1:30</div><div class="tl-text">24 周地图与阶段时间轴，说明两天上课一天自习</div></div>
+    <div class="tl-row"><div class="tl-day">2:20</div><div class="tl-text">AI 助教提问；再断开 Key 展示 Mock 降级与提示条</div></div>
+    <div class="tl-row"><div class="tl-day">3:20</div><div class="tl-text">AI 计划建议：对比表 → 拒绝不改 → 确认为补充任务</div></div>
+    <div class="tl-row"><div class="tl-day">4:10</div><div class="tl-text">导出 Excel，展示 5 个 sheet 与排版；手机访问展示响应式</div></div>
+    <div class="tl-row"><div class="tl-day">4:50</div><div class="tl-text">讲一个难点：长期记忆按领域检索 + 去标识化</div></div>
+  </div>
+
+  <footer>AI 24 周学习计划系统 · 个人实战项目 · 技术栈 FastAPI + SQLite + 原生前端</footer>
+</div>
+</body>
+</html>

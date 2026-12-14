@@ -72,6 +72,8 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
 
 app.include_router(router)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+# 项目介绍（含架构图/演示脚本）静态页，供面试展示
+app.mount("/showcase", StaticFiles(directory=str(BASE_DIR / "docs"), html=True), name="showcase")
 
 
 @app.on_event("startup")
