@@ -8,6 +8,8 @@
 - AI：统一 OpenAI 兼容适配层，默认接免费模型（智谱 GLM-4-Flash / 商汤 SenseNova），无 Key 自动降级本地 Mock
 - 数据：本地 SQLite（`data/study.db`）+ `output/` Excel + `uploads/` 文件
 
+📄 文档：[项目介绍（面试展示版）](docs/项目介绍.md) · [用户手册](docs/用户手册.md)
+
 ---
 
 ## 一、快速开始
