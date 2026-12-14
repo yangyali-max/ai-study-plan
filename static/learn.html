@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的学习管理 · 智能学习计划制定系统</title>
+  <link rel="stylesheet" href="/static/learn.css?v=5" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">智能学习计划制定系统</span>
+    </div>
+    <div class="topbar-right">
+      <a class="mini-btn" href="/">重新制定计划</a>
+      <span class="code-chip" id="code-chip">身份码 --</span>
+      <button class="mini-btn" id="btn-reminder-quick">开启提醒</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- 顶部总览 -->
+    <section class="card overview">
+      <div class="ring-wrap">
+        <div class="ring" id="pct-ring"><span id="pct-text">0%</span></div>
+        <p class="ring-label">24 周总体进度</p>
+      </div>
+      <div class="overview-meta">
+        <h1 id="greeting">你好</h1>
+        <p class="muted" id="stage-line">正在加载学习数据…</p>
+        <div class="meta-grid">
+          <div class="meta-item"><span id="stat-stage">-</span><label>当前阶段</label></div>
+          <div class="meta-item"><span id="stat-week">-</span><label>当前周次</label></div>
+          <div class="meta-item"><span id="stat-days">-</span><label>累计学习天数</label></div>
+          <div class="meta-item"><span id="stat-streak">-</span><label>连续学习天数</label></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="notice hidden" id="reminder-banner"></p>
+
+    <!-- 标签导航 -->
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-panel="today">今日任务</button>
+      <button class="tab" data-panel="weeks">24 周地图</button>
+      <button class="tab" data-panel="stages">阶段时间轴</button>
+      <button class="tab" data-panel="reviews">学习复盘</button>
+      <button class="tab" data-panel="resources">资料库</button>
+      <button class="tab" data-panel="projects">项目与作品集</button>
+      <button class="tab" data-panel="assistant">AI 助教</button>
+      <button class="tab" data-panel="backup">备份与设置</button>
+    </nav>
+
+    <!-- 今日任务 -->
+    <section class="panel" id="panel-today">
+      <div class="card">
+        <div class="card-head">
+          <h2>今日学习任务</h2>
+          <div class="head-actions">
+            <button class="ghost-btn" id="btn-plan-suggest">AI 计划建议</button>
+            <button class="ghost-btn" id="btn-prev-day">前一天</button>
+            <span class="date-chip" id="today-date">-</span>
+            <button class="ghost-btn" id="btn-next-day">后一天</button>
+            <button class="ghost-btn" id="btn-today">回到今天</button>
+          </div>
+        </div>
+        <div class="mini-stats">
+          <div><span id="today-completion">0%</span><label>今日完成率</label></div>
+          <div><span id="today-high">0%</span><label>高优先级完成率</label></div>
+          <div><span id="today-minutes">0</span><label>今日学习分钟</label></div>
+        </div>
+        <ul class="task-list" id="today-tasks"></ul>
+        <p class="hint" id="postpone-hint"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>学习记录</h2></div>
+        <div class="log-row">
+          <label>手动补录（分钟）<input type="number" id="manual-minutes" min="0" step="5" placeholder="例如 45" /></label>
+          <label class="grow">今日心得 / 问题记录<textarea id="manual-note" rows="2" placeholder="记录今天的心得、卡点或问题"></textarea></label>
+        </div>
+        <div class="log-actions">
+          <button class="primary-btn" id="btn-save-log">保存学习记录</button>
+          <button class="ghost-btn" id="btn-review">结束今日学习，生成复盘</button>
+          <span class="muted" id="review-hint"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24 周地图 -->
+    <section class="panel hidden" id="panel-weeks">
+      <div class="card">
+        <div class="card-head"><h2>24 周进度地图</h2><span class="muted">点击周卡片查看每日任务</span></div>
+        <div class="week-grid" id="week-map"></div>
+      </div>
+    </section>
+
+    <!-- 阶段时间轴 -->
+    <section class="panel hidden" id="panel-stages">
+      <div class="card">
+        <div class="card-head"><h2>三阶段学习时间轴</h2><span class="muted">阶段顺序固定，不可修改</span></div>
+        <div class="stage-timeline" id="stage-timeline"></div>
+      </div>
+      <div class="card" id="assessment-card">
+        <div class="card-head"><h2>阶段考核</h2><span class="muted">综合评分 ≥ 80 分 + 项目完成 + 功能验收通过 = 通过</span></div>
+        <div class="form-grid">
+          <label>阶段
+            <select id="assess-stage">
+              <option value="1">第一阶段</option>
+              <option value="2">第二阶段</option>
+              <option value="3">第三阶段</option>
+            </select>
+          </label>
+          <label>综合评分<input type="number" id="assess-score" min="0" max="100" step="1" value="80" /></label>
+          <label class="check"><input type="checkbox" id="assess-project" /> 核心项目完成</label>
+          <label class="check"><input type="checkbox" id="assess-accept" /> 功能验收通过</label>
+        </div>
+        <button class="primary-btn" id="btn-assess">提交阶段考核</button>
+        <div class="rich-text hidden" id="assess-feedback"></div>
+      </div>
+    </section>
+
+    <!-- 学习复盘 -->
+    <section class="panel hidden" id="panel-reviews">
+      <div class="card">
+        <div class="card-head"><h2>今日复盘</h2><span class="muted">点击「结束今日学习，生成复盘」后才会生成</span></div>
+        <div class="review-dashboard" id="review-dashboard"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>历史复盘</h2></div>
+        <div id="review-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 资料库 -->
+    <section class="panel hidden" id="panel-resources">
+      <div class="card">
+        <div class="card-head"><h2>新增资料</h2></div>
+        <div class="form-grid">
+          <label>标题<input type="text" id="res-title" placeholder="资料标题" /></label>
+          <label>类型
+            <select id="res-type">
+              <option value="link">课程链接</option>
+              <option value="video">视频</option>
+              <option value="pdf">PDF</option>
+              <option value="doc">文档</option>
+              <option value="code">代码示例</option>
+              <option value="note">笔记</option>
+              <option value="case">项目案例</option>
+            </select>
+          </label>
+          <label>阶段
+            <select id="res-stage">
+              <option value="0">通用</option>
+              <option value="1">第一阶段</option>
+              <option value="2">第二阶段</option>
+              <option value="3">第三阶段</option>
+            </select>
+          </label>
+          <label>知识领域<input type="text" id="res-domain" placeholder="例如 Python / 前端" /></label>
+          <label class="wide">链接（可选）<input type="text" id="res-url" placeholder="https://..." /></label>
+          <label class="wide">标签<input type="text" id="res-tags" placeholder="逗号分隔，如 基础,必看" /></label>
+          <label class="wide">备注<textarea id="res-note" rows="2" placeholder="资料说明"></textarea></label>
+        </div>
+        <button class="primary-btn" id="btn-add-resource">保存资料</button>
+        <hr />
+        <div class="form-grid">
+          <label class="wide">上传文件（保存到 uploads/）<input type="file" id="res-file" /></label>
+        </div>
+        <button class="ghost-btn" id="btn-upload">上传并归档</button>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>资料列表</h2>
+          <div class="head-actions">
+            <input type="text" id="res-search" placeholder="搜索标题 / 标签" />
+            <button class="ghost-btn" id="btn-search-res">搜索</button>
+          </div>
+        </div>
+        <div id="res-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 项目与作品集 -->
+    <section class="panel hidden" id="panel-projects">
+      <div class="card">
+        <div class="card-head">
+          <h2>毕业项目推荐</h2>
+          <div class="head-actions">
+            <select id="proj-rec-stage">
+              <option value="1">第一阶段</option>
+              <option value="2">第二阶段</option>
+              <option value="3">第三阶段</option>
+            </select>
+            <button class="ghost-btn" id="btn-load-recs">获取 AI 推荐</button>
+          </div>
+        </div>
+        <div id="recs" class="list"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>我的项目档案</h2><button class="ghost-btn" id="btn-new-project">新建项目</button></div>
+        <div id="proj-form" class="form-grid hidden">
+          <label>阶段
+            <select id="pf-stage">
+              <option value="1">第一阶段</option>
+              <option value="2">第二阶段</option>
+              <option value="3">第三阶段</option>
+            </select>
+          </label>
+          <label>项目名称<input type="text" id="pf-name" /></label>
+          <label class="wide">项目介绍<textarea id="pf-intro" rows="2"></textarea></label>
+          <label>技术栈<input type="text" id="pf-stack" /></label>
+          <label>GitHub 链接<input type="text" id="pf-repo" /></label>
+          <label>部署地址<input type="text" id="pf-deploy" /></label>
+          <label>截图链接<input type="text" id="pf-shot" /></label>
+          <label class="wide">开发过程<textarea id="pf-process" rows="2"></textarea></label>
+          <label class="wide">问题与解决方案<textarea id="pf-problems" rows="2"></textarea></label>
+        </div>
+        <div class="log-actions">
+          <button class="primary-btn" id="btn-save-project">保存项目</button>
+        </div>
+        <div id="proj-list" class="list"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>个人作品集</h2></div>
+        <div id="portfolio" class="list"></div>
+      </div>
+    </section>
+
+    <!-- AI 助教 -->
+    <section class="panel hidden" id="panel-assistant">
+      <div class="card chat-card">
+        <div class="chat-head">
+          <div class="chat-title">
+            <span class="chat-logo">AI</span>
+            <div>
+              <h2>AI 助教</h2>
+              <p class="muted chat-sub">计划 · 教学 · 代码审查 · 项目 · 诊断 · 评估</p>
+            </div>
+          </div>
+          <div class="chat-toolbar">
+            <select id="chat-session" title="切换对话"></select>
+            <button class="ghost-btn" id="btn-new-session">新建对话</button>
+            <button class="ghost-btn" id="btn-clear-session">清空当前</button>
+            <button class="ghost-btn" id="btn-delete-session">删除对话</button>
+          </div>
+          <div class="chat-toolbar">
+            <select id="chat-category" title="选择辅导方向">
+              <option value="general">综合问答</option>
+              <option value="plan">计划管理</option>
+              <option value="code">编程教学</option>
+              <option value="review">代码审查</option>
+              <option value="project">项目指导</option>
+              <option value="diagnosis">学习诊断</option>
+              <option value="assessment">能力评估</option>
+            </select>
+            <input type="text" id="chat-search" placeholder="搜索聊天记录" />
+            <button class="ghost-btn" id="btn-chat-search">搜索</button>
+            <button class="ghost-btn" id="btn-chat-starred">只看收藏</button>
+          </div>
+        </div>
+        <div class="ai-mode-bar">
+          <span class="ai-status" id="ai-status">AI 状态加载中…</span>
+          <span class="ai-notice hidden" id="ai-notice"></span>
+        </div>
+        <div class="chat-log" id="chat-log"></div>
+        <div class="chat-input-row">
+          <textarea id="chat-input" rows="2" placeholder="向 AI 助教提问，例如：这个任务怎么拆解？（Ctrl+Enter 发送）"></textarea>
+          <button class="primary-btn" id="btn-send">发送</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 备份与设置 -->
+    <section class="panel hidden" id="panel-backup">
+      <div class="card">
+        <div class="card-head"><h2>匿名身份</h2></div>
+        <p>身份码：<b id="identity-code">-</b>　恢复密钥：<b id="recovery-key">-</b></p>
+        <p class="muted">在其他设备输入身份码即可访问同一份数据；恢复密钥用于找回数据，请自行妥善保存。</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>学习提醒</h2></div>
+        <div class="form-grid">
+          <label class="check"><input type="checkbox" id="reminder-enabled" /> 开启学习提醒</label>
+          <label>提醒时间<input type="text" id="reminder-time" placeholder="08:20" /></label>
+        </div>
+        <div class="log-actions">
+          <button class="primary-btn" id="btn-save-reminder">保存提醒设置</button>
+          <button class="ghost-btn" id="btn-notify">请求浏览器通知权限</button>
+          <span class="muted" id="reminder-tip"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>数据备份</h2></div>
+        <div class="log-actions">
+          <a class="ghost-btn link-btn" id="btn-export-json">导出 JSON 全量数据</a>
+          <a class="ghost-btn link-btn" id="btn-export-excel">导出 Excel 学习统计</a>
+        </div>
+        <hr />
+        <p class="muted">导入备份会先校验结构，只补充缺失记录，不覆盖现有数据。</p>
+        <div class="form-grid">
+          <label class="wide">选择 JSON 备份文件<input type="file" id="import-file" accept=".json" /></label>
+        </div>
+        <label class="check"><input type="checkbox" id="import-confirm" /> 我已了解导入规则并确认导入</label>
+        <div class="log-actions">
+          <button class="ghost-btn" id="btn-import">开始导入</button>
+          <span class="muted" id="import-tip"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>毕业能力报告</h2><button class="ghost-btn" id="btn-graduation">生成报告</button></div>
+        <div id="graduation-box" class="graduation-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 通用弹窗 -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">详情</h3>
+        <button class="mini-btn" id="modal-close">关闭</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- AI 计划调整建议（必须确认后才执行） -->
+  <div class="modal hidden" id="plan-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>AI 计划调整建议</h3>
+        <button class="mini-btn" id="btn-plan-close">关闭</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">AI 只会给出建议，确认后才会调整：原计划保留，次日新增补充任务。</p>
+        <div id="plan-suggestion-text" class="plan-suggestion"></div>
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr><th>任务</th><th>原计划日期</th><th>建议日期</th></tr>
+            </thead>
+            <tbody id="plan-changes"></tbody>
+          </table>
+        </div>
+        <div class="log-actions">
+          <button class="primary-btn" id="btn-plan-confirm">确认调整</button>
+          <button class="ghost-btn" id="btn-plan-reject">拒绝</button>
+        </div>
+        <h4 class="history-title">历史建议</h4>
+        <div id="plan-history" class="plan-history"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/learn.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能学习计划制定系统</title>
+  <link rel="stylesheet" href="/static/style.css?v=4" />
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="badge">AI 学习规划</span>
+      <h1>智能学习计划制定系统</h1>
+      <p class="subtitle">个性化学习路径生成</p>
+    </header>
+
+    <section class="card">
+      <form id="plan-form" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="name">姓名 <span class="required">*</span></label>
+            <input type="text" id="name" name="name" maxlength="20" placeholder="请输入姓名" required />
+          </div>
+
+          <div class="field">
+            <span class="label">性别 <span class="required">*</span></span>
+            <div class="segmented">
+              <label class="seg"><input type="radio" name="gender" value="男" /><span>男</span></label>
+              <label class="seg"><input type="radio" name="gender" value="女" /><span>女</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="age">年龄 <span class="required">*</span></label>
+            <input type="number" id="age" name="age" min="10" max="100" step="1" placeholder="10-100" required />
+          </div>
+
+          <div class="field">
+            <label for="education">学历 <span class="required">*</span></label>
+            <select id="education" name="education">
+              <option value="硕士及以上">硕士及以上</option>
+              <option value="本科" selected>本科</option>
+              <option value="专升本">专升本</option>
+              <option value="专科">专科</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+
+          <div class="field field-full">
+            <label for="knowledge_base">知识基础 <span class="required">*</span></label>
+            <input type="text" id="knowledge_base" name="knowledge_base" placeholder="已掌握的计算机技术，无基础请填写 0基础" required />
+          </div>
+
+          <div class="field field-full">
+            <label for="study_habit">学习习惯 <span class="required">*</span></label>
+            <input type="text" id="study_habit" name="study_habit" placeholder="例如：晚上效率高，能保证每天学习" required />
+          </div>
+        </div>
+
+        <button type="submit" id="submit-btn" class="submit-btn">生成半年学习计划</button>
+      </form>
+    </section>
+
+    <section id="result" class="card result hidden">
+      <div class="result-head">
+        <h2 id="result-title">提交结果</h2>
+        <span class="result-dot"></span>
+      </div>
+      <p id="result-message" class="message"></p>
+      <div id="reject-actions" class="reject-actions hidden">
+        <button type="button" id="btn-refill" class="ghost-btn">重新填写</button>
+        <button type="button" id="btn-continue" class="submit-btn inline-btn">我仍然想学习</button>
+      </div>
+      <p id="result-excel" class="excel-path"></p>
+      <pre id="result-plan" class="plan"></pre>
+    </section>
+
+    <section class="card entry-card">
+      <h2 class="entry-title">已有身份码？继续学习</h2>
+      <p class="entry-desc">在其他设备输入身份码即可打开同一份学习数据（无需登录）。</p>
+      <div class="entry-row">
+        <input type="text" id="code-input" placeholder="例如 LXAB12CD" maxlength="16" />
+        <button type="button" id="code-btn" class="ghost-btn">进入学习管理</button>
+      </div>
+      <p id="code-tip" class="entry-tip"></p>
+    </section>
+  </main>
+
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+backups/
+data/
+output/*.xlsx
+uploads/*
+!uploads/.gitkeep
+.screenshots/
+.trae-html-share-packages/
+打开地址.txt

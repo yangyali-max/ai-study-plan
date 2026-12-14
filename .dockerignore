@@ -1,0 +1,13 @@
+.venv
+__pycache__
+*.pyc
+.git
+.gitignore
+.env
+data
+backups
+output/*.xlsx
+uploads/*
+!uploads/.gitkeep
+.screenshots
+.trae-html-share-packages
